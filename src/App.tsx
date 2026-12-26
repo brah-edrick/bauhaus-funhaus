@@ -209,10 +209,38 @@ const FlipCard = ({
   </div>
 );
 
-function getGridDimensions(tileSizePx: number) {
-  const cols = Math.max(1, Math.floor((window.innerWidth - tileSizePx) / tileSizePx));
-  const rows = Math.max(1, Math.floor((window.innerHeight - tileSizePx) / tileSizePx));
-  return { rows, cols };
+const MOBILE_BREAKPOINT_PX = 640;
+
+const MOBILE_TILE_SIZE_PX: Record<TileSizeOption, number> = {
+  sm: 52,
+  md: 68,
+  lg: 88,
+};
+
+function getViewportSize() {
+  const width = window.visualViewport?.width ?? window.innerWidth;
+  const height = window.visualViewport?.height ?? window.innerHeight;
+  return { width: Math.round(width), height: Math.round(height) };
+}
+
+function getEffectiveTileSizePx(
+  tileSize: TileSizeOption,
+  viewportWidth = getViewportSize().width,
+): number {
+  return viewportWidth <= MOBILE_BREAKPOINT_PX
+    ? MOBILE_TILE_SIZE_PX[tileSize]
+    : TILE_SIZE_PX[tileSize];
+}
+
+function getGridDimensions(tileSize: TileSizeOption) {
+  const { width, height } = getViewportSize();
+  const effectiveTilePx = getEffectiveTileSizePx(tileSize, width);
+  const isMobile = width <= MOBILE_BREAKPOINT_PX;
+  const marginX = isMobile ? 20 : effectiveTilePx;
+  const marginY = isMobile ? 24 : effectiveTilePx;
+  const cols = Math.max(1, Math.floor((width - marginX) / effectiveTilePx));
+  const rows = Math.max(1, Math.floor((height - marginY) / effectiveTilePx));
+  return { rows, cols, tileSizePx: effectiveTilePx };
 }
 
 function App() {
@@ -231,10 +259,11 @@ function App() {
   const [bannedShapes, setBannedShapes] = useState<ShapeKind[]>(
     initialPrefs.bannedShapes,
   );
-  const tileSizePx = TILE_SIZE_PX[tileSize];
-  const [gridSize, setGridSize] = useState(() =>
-    getGridDimensions(TILE_SIZE_PX[initialPrefs.tileSize]),
+  const [gridLayout, setGridLayout] = useState(() =>
+    getGridDimensions(initialPrefs.tileSize),
   );
+  const tileSizePx = gridLayout.tileSizePx;
+  const gridSize = { rows: gridLayout.rows, cols: gridLayout.cols };
 
   const palette = getPaletteById(paletteId);
   const variant = palette[mode];
@@ -300,7 +329,7 @@ function App() {
     setView(next);
   }, []);
 
-  // Sync theme CSS custom properties
+  // Sync theme CSS custom properties and mobile browser theme-color
   useEffect(() => {
     const root = document.documentElement;
     root.style.setProperty('--canvas', variant.canvas);
@@ -312,11 +341,18 @@ function App() {
     root.style.setProperty('--ui-accent', variant.uiAccent);
     root.style.setProperty('--ui-hover', variant.uiHover);
     root.style.colorScheme = mode;
+
+    const themeMeta = document.querySelector<HTMLMetaElement>(
+      'meta[name="theme-color"]',
+    );
+    if (themeMeta) {
+      themeMeta.content = variant.canvas;
+    }
   }, [variant, mode]);
 
   const reflowForTileSize = useCallback(
-    (nextTileSizePx: number) => {
-      const next = getGridDimensions(nextTileSizePx);
+    (nextTileSize: TileSizeOption) => {
+      const next = getGridDimensions(nextTileSize);
       clearWaveTimers();
       const fresh = buildInitialCanvas(
         next.rows,
@@ -330,17 +366,23 @@ function App() {
       );
       activeMotifsRef.current = fresh.motifs;
       setCells(fresh.cells);
-      setGridSize(next);
+      setGridLayout(next);
     },
     [clearWaveTimers],
   );
 
-  // Reflow canvas & motifs on viewport resize
+  // Reflow canvas & motifs on viewport / mobile visualViewport resize
   useEffect(() => {
     const handleResize = () => {
-      const next = getGridDimensions(tileSizePx);
-      setGridSize((prev) => {
-        if (prev.rows === next.rows && prev.cols === next.cols) return prev;
+      const next = getGridDimensions(tileSize);
+      setGridLayout((prev) => {
+        if (
+          prev.rows === next.rows &&
+          prev.cols === next.cols &&
+          prev.tileSizePx === next.tileSizePx
+        ) {
+          return prev;
+        }
         clearWaveTimers();
         const fresh = buildInitialCanvas(
           next.rows,
@@ -358,8 +400,14 @@ function App() {
       });
     };
     window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, [tileSizePx, clearWaveTimers]);
+    window.addEventListener('orientationchange', handleResize);
+    window.visualViewport?.addEventListener('resize', handleResize);
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('orientationchange', handleResize);
+      window.visualViewport?.removeEventListener('resize', handleResize);
+    };
+  }, [tileSize, clearWaveTimers]);
 
   const applyCellUpdates = useCallback(
     (updates: Array<{ r: number; c: number; spec: TileSpec; fast: boolean }>) => {
@@ -915,7 +963,7 @@ function App() {
       if (prefs.tileSize) {
         setTileSize((prev) => {
           if (prev === prefs.tileSize) return prev;
-          reflowForTileSizeRef.current(TILE_SIZE_PX[prefs.tileSize!]);
+          reflowForTileSizeRef.current(prefs.tileSize!);
           return prefs.tileSize!;
         });
       }
@@ -937,7 +985,7 @@ function App() {
       setTileSize((prev) => {
         if (prev === next) return prev;
         savePreferences({ tileSize: next });
-        reflowForTileSize(TILE_SIZE_PX[next]);
+        reflowForTileSize(next);
         return next;
       });
     },

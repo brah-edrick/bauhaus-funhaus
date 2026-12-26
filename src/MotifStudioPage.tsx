@@ -63,12 +63,20 @@ const createGrid = (
 const rotateStep = (rot: Rotation, delta: 90 | -90): Rotation =>
   ((((rot + delta) % 360) + 360) % 360) as Rotation;
 
-const getStudioTileSize = (rows: number, cols: number) => {
-  const maxHeightBudget = 420;
-  const maxWidthBudget = 560;
+const getStudioTileSize = (
+  rows: number,
+  cols: number,
+  viewportWidth: number,
+) => {
+  const isCompact = viewportWidth <= 640;
+  const maxHeightBudget = isCompact ? 320 : 420;
+  const maxWidthBudget = isCompact
+    ? Math.max(220, viewportWidth - 68)
+    : Math.min(560, viewportWidth - 340);
   const byHeight = Math.floor(maxHeightBudget / Math.max(rows, 3));
-  const byWidth = Math.floor(maxWidthBudget / Math.max(cols, 3));
-  return Math.max(44, Math.min(92, byHeight, byWidth));
+  const byWidth = Math.floor(maxWidthBudget / Math.max(cols, isCompact ? 1 : 3));
+  const minPx = isCompact ? 34 : 44;
+  return Math.max(minPx, Math.min(92, byHeight, byWidth));
 };
 
 type DragPayload =
@@ -140,7 +148,14 @@ export function MotifStudioPage({
   const [copied, setCopied] = useState(false);
   const [savedNotice, setSavedNotice] = useState(false);
 
-  const tileSize = getStudioTileSize(rows, cols);
+  const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth);
+  useEffect(() => {
+    const onResize = () => setViewportWidth(window.innerWidth);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  const tileSize = getStudioTileSize(rows, cols, viewportWidth);
 
   const selectedTile =
     selectedCell && grid[selectedCell.row]?.[selectedCell.col]

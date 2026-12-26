@@ -22,6 +22,7 @@ body,
   height: 100%;
   width: 100%;
   overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -34,14 +35,18 @@ body {
 
 .app-root {
   height: 100vh;
-  width: 100vw;
+  height: 100dvh;
+  width: 100%;
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
   background: var(--canvas);
   transition: background-color 0.35s ease;
   user-select: none;
+  touch-action: manipulation;
 }
 
 .tile-grid {
@@ -84,8 +89,8 @@ body {
 /* Bauhaus Architectural Settings Control */
 .settings-anchor {
   position: fixed;
-  right: 22px;
-  bottom: 22px;
+  right: max(22px, env(safe-area-inset-right));
+  bottom: max(22px, env(safe-area-inset-bottom));
   z-index: 50;
   display: flex;
   flex-direction: column;
@@ -135,8 +140,11 @@ body {
 
 .settings-panel {
   width: 262px;
+  max-width: calc(100vw - 32px);
   max-height: calc(100vh - 96px);
+  max-height: calc(100dvh - 96px);
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   padding: 14px;
   border-radius: 0;
   border: 2px solid var(--ui-border);
@@ -367,11 +375,15 @@ body {
 /* Motifs Catalog Page (/motifs) */
 .motifs-page {
   height: 100vh;
-  width: 100vw;
+  height: 100dvh;
+  width: 100%;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   background: var(--canvas);
   color: var(--ui-text);
-  padding: 36px clamp(20px, 4vw, 56px) 96px;
+  padding: max(36px, calc(20px + env(safe-area-inset-top)))
+    clamp(16px, 4vw, 56px)
+    max(96px, calc(84px + env(safe-area-inset-bottom)));
   transition: background-color 0.35s ease, color 0.35s ease;
 }
 
@@ -573,7 +585,7 @@ body {
   max-width: 1280px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
   gap: 24px;
 }
 
@@ -812,11 +824,13 @@ body {
 /* Motif Builder Studio (/studio) — zero-scroll desktop layout */
 .studio-page {
   height: 100vh;
-  width: 100vw;
+  height: 100dvh;
+  width: 100%;
   overflow: hidden;
   background: var(--canvas);
   color: var(--ui-text);
-  padding: 16px clamp(16px, 3vw, 40px) 14px;
+  padding: max(16px, env(safe-area-inset-top)) clamp(16px, 3vw, 40px)
+    max(14px, env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -1319,14 +1333,29 @@ body {
 
 @media (max-width: 900px) {
   .studio-page {
-    height: auto;
-    min-height: 100vh;
+    height: 100vh;
+    height: 100dvh;
     overflow-y: auto;
-    padding-bottom: 84px;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: max(88px, calc(76px + env(safe-area-inset-bottom)));
   }
 
   .studio-workspace {
+    flex: 0 0 auto;
     grid-template-columns: 1fr;
+  }
+
+  .studio-bank-panel {
+    max-height: none;
+    overflow-y: visible;
+  }
+
+  .tile-bank {
+    grid-template-columns: repeat(5, 1fr);
+  }
+
+  .studio-canvas-column {
+    min-height: 320px;
   }
 
   .top-bar-divider {
@@ -1335,5 +1364,161 @@ body {
 
   .studio-instructions {
     padding-right: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .settings-anchor {
+    right: max(14px, env(safe-area-inset-right));
+    bottom: max(14px, env(safe-area-inset-bottom));
+    gap: 10px;
+  }
+
+  .cog-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .settings-panel {
+    width: min(262px, calc(100vw - 28px));
+    max-height: calc(100dvh - 84px);
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .motifs-page {
+    padding: max(16px, env(safe-area-inset-top)) 14px
+      max(88px, calc(76px + env(safe-area-inset-bottom)));
+  }
+
+  .motifs-header {
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    gap: 12px;
+  }
+
+  .motifs-header-left {
+    gap: 10px;
+  }
+
+  .bauhaus-nav-btn {
+    font-size: 11px;
+    padding: 7px 11px;
+  }
+
+  .primitives-bar {
+    padding: 10px;
+    margin-bottom: 14px;
+  }
+
+  .primitives-strip {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+  }
+
+  .primitive-chip {
+    flex-shrink: 0;
+  }
+
+  .motifs-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-bottom: 16px;
+    padding-bottom: 4px;
+  }
+
+  .filter-chip {
+    flex-shrink: 0;
+  }
+
+  .motifs-grid {
+    gap: 16px;
+  }
+
+  .motif-stage {
+    min-height: 188px;
+    padding: 18px 12px;
+  }
+
+  .studio-page {
+    padding: max(14px, env(safe-area-inset-top)) 12px
+      max(88px, calc(76px + env(safe-area-inset-bottom)));
+    gap: 10px;
+  }
+
+  .studio-header {
+    gap: 8px;
+  }
+
+  .studio-header-left {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .studio-title {
+    margin-left: 0;
+    font-size: 17px;
+  }
+
+  .studio-header-actions {
+    width: 100%;
+  }
+
+  .studio-select {
+    flex: 1 1 140px;
+    max-width: none;
+    font-size: 13px;
+  }
+
+  .studio-top-bar {
+    padding: 10px;
+    gap: 10px;
+  }
+
+  .top-bar-group {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .studio-name-input {
+    font-size: 16px;
+  }
+
+  .studio-swatch-bar {
+    max-width: none;
+  }
+
+  .studio-swatch {
+    height: 30px;
+  }
+
+  .tile-bank {
+    display: flex;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    gap: 6px;
+    padding-bottom: 4px;
+  }
+
+  .bank-tile {
+    flex: 0 0 60px;
+    padding: 6px 4px 5px;
+  }
+
+  .bank-tile svg {
+    width: 32px;
+    height: 32px;
+  }
+
+  .studio-stage {
+    padding: 12px;
+  }
+
+  .studio-instructions {
+    font-size: 10px;
+    text-align: center;
   }
 }

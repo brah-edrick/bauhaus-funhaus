@@ -12,6 +12,7 @@ dist
 dist-extension
 dist-ssr
 bauhaus-funhaus-extension.zip
+store-assets
 *.local
 
 # Editor directories and files
