@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <style>
+    .bg { fill: #ECE4DB; }
+    .c-red { fill: #F20505; }
+    .c-yellow { fill: #F2B705; }
+    .c-blue { fill: #1E6FD9; }
+    .c-teal { fill: #028C68; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #161513; }
+      .c-red { fill: #FF3B30; }
+      .c-yellow { fill: #F5C428; }
+      .c-blue { fill: #4D96FF; }
+      .c-teal { fill: #0FA97F; }
+    }
+  </style>
+  <rect class="bg" width="64" height="64" rx="10" />
+  <!-- Top-left: Bauhaus red quarter-circle -->
+  <path class="c-red" d="M6 32A26 26 0 0 1 32 6V32Z" />
+  <!-- Top-right: Bauhaus yellow ring -->
+  <path class="c-yellow" fill-rule="evenodd" d="M45 6a13 13 0 1 0 0 26a13 13 0 1 0 0-26Zm0 6.5a6.5 6.5 0 1 1 0 13a6.5 6.5 0 1 1 0-13Z" />
+  <!-- Bottom-left: Bauhaus blue sleek petal -->
+  <path class="c-blue" d="M6 32A26 26 0 0 1 32 58A26 26 0 0 1 6 32Z" />
+  <!-- Bottom-right: Bauhaus teal right triangle -->
+  <polygon class="c-teal" points="58,32 58,58 32,58" />
+</svg>
