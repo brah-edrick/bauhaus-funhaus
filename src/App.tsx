@@ -36,11 +36,6 @@ import { SettingsCog } from './SettingsCog';
 import { MotifsPage } from './MotifsPage';
 import { MotifStudioPage } from './MotifStudioPage';
 
-const isExtensionEnv =
-  import.meta.env.MODE === 'extension' ||
-  (typeof window !== 'undefined' &&
-    window.location.protocol === 'chrome-extension:');
-
 export type AppView = 'canvas' | 'motifs' | 'studio';
 
 const getInitialView = (): AppView => {
@@ -297,17 +292,10 @@ function App() {
 
   const navigateTo = useCallback((next: AppView, motifId?: string) => {
     setStudioMotifId(next === 'studio' ? (motifId ?? null) : null);
-    if (isExtensionEnv) {
-      if (next === 'canvas') {
-        window.history.pushState({}, '', window.location.pathname);
-      } else {
-        window.location.hash = `#/${next}`;
-      }
+    if (next === 'canvas') {
+      window.history.pushState({}, '', window.location.pathname);
     } else {
-      const base = import.meta.env.BASE_URL || '/';
-      const normalizedBase = base.endsWith('/') ? base : `${base}/`;
-      const suffix = next === 'canvas' ? '' : next;
-      window.history.pushState({}, '', `${normalizedBase}${suffix}`);
+      window.location.hash = `#/${next}`;
     }
     setView(next);
   }, []);
