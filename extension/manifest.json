@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Bauhaus Funhaus",
+  "version": "1.0.0",
+  "description": "A living Bauhaus geometric tile grid with slow-revealing motifs, a custom Motif Studio, 7 light & dark palettes, and Chrome sync.",
+  "permissions": ["storage"],
+  "chrome_url_overrides": {
+    "newtab": "index.html"
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  }
+}
